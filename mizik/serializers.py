@@ -3,6 +3,7 @@ from mizik.models import *
 from mizik.models import User
 from django.contrib.auth import authenticate, login
 from mutagen.mp3 import MP3
+from .duration import format_duration
 
 class WalletSerializer(serializers.ModelSerializer):
     class Meta:
@@ -32,13 +33,6 @@ class GenreSerializer(serializers.ModelSerializer):
         model = Genre
         fields = '__all__'
         
-def convert(seconds):
-    hours = seconds // 3600
-    seconds %= 3600
-    mins = seconds // 60
-    seconds %= 60
-    return hours, mins, seconds
-
 class SongSerializer(serializers.ModelSerializer):
     get_total_price = serializers.CharField()
     author = serializers.CharField()
@@ -66,9 +60,7 @@ class SongSerializer(serializers.ModelSerializer):
     def get_durationMillis(self, song):
         if song.file_demo:
             audio = MP3(song.file_demo)
-            durationMillis = audio.info.length * 1000
-            hours, mins, seconds = convert(durationMillis)
-            return '{}:{}'.format(mins, seconds)
+            return format_duration(audio.info.length)
         return None
 
 class AuthorizeSongSerializer(serializers.ModelSerializer):
